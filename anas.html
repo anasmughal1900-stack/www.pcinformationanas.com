@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Anas Iqbal Project</title>
+
+  <!-- Netflix-like font -->
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap" rel="stylesheet">
+
+  <style>
+    * {margin: 0; padding: 0; box-sizing: border-box;}
+    body {
+      background: linear-gradient(160deg, #0a0a0f, #0c1f33);
+      color: #eaeaea;
+      font-family: 'Bebas Neue', sans-serif;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    /* Ripple Click Effect */
+    body:active::after {
+      content: "";
+      position: fixed;
+      top: var(--y);
+      left: var(--x);
+      width: 20px;
+      height: 20px;
+      background: white;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      animation: ripple 0.6s ease-out forwards;
+      pointer-events: none;
+    }
+    @keyframes ripple {
+      from {opacity: 0.6; transform: translate(-50%, -50%) scale(1);}
+      to {opacity: 0; transform: translate(-50%, -50%) scale(12);}
+    }
+
+    /* Header */
+    header {
+      text-align: center;
+      padding: 2rem 1rem;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+    header h1 {
+      font-size: 3rem;
+      letter-spacing: 4px;
+      color: #00aaff;
+      text-shadow: 0px 0px 10px rgba(0,170,255,0.6);
+    }
+
+    /* Search + Category */
+    .search-bar {
+      display: flex;
+      justify-content: center;
+      gap: 1rem;
+      margin: 2rem 0;
+    }
+    .search-bar input, .search-bar select {
+      padding: 0.8rem 1rem;
+      border: none;
+      border-radius: 6px;
+      font-size: 1.1rem;
+      outline: none;
+      background: #111;
+      color: #fff;
+      transition: 0.3s;
+    }
+    .search-bar input:focus, .search-bar select:focus {
+      background: #1b2d4d;
+      border: 1px solid #0078ff;
+    }
+
+    /* Categories */
+    .categories {
+      text-align: center;
+      margin: 2rem;
+    }
+    .categories h2 {
+      font-size: 2rem;
+      margin-bottom: 1rem;
+      color: #00aaff;
+    }
+    .categories ul {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 1rem;
+      list-style: none;
+    }
+    .categories li {
+      background: #111;
+      padding: 1rem 2rem;
+      border-radius: 8px;
+      transition: 0.4s;
+      cursor: pointer;
+    }
+    .categories li:hover {
+      background: #0c1f33;
+      transform: translateY(-5px);
+    }
+
+    /* Result Page */
+    .result {
+      display: none;
+      padding: 3rem 2rem;
+      text-align: center;
+      animation: fadeIn 0.7s ease-in-out;
+    }
+    .result h2 {
+      font-size: 2.5rem;
+      color: #00aaff;
+      margin-bottom: 1rem;
+    }
+    .result p {
+      font-size: 1.3rem;
+      color: #ccc;
+      max-width: 800px;
+      margin: auto;
+      line-height: 1.6;
+    }
+
+    @keyframes fadeIn {
+      from {opacity: 0; transform: translateY(40px);}
+      to {opacity: 1; transform: translateY(0);}
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>ANAS IQBAL PROJECT</h1>
+  </header>
+
+  <!-- Search + Category -->
+  <div class="search-bar">
+    <input type="text" id="searchInput" placeholder="Search hardware/software...">
+    <select id="categorySelect">
+      <option value="all">All Categories</option>
+      <option value="hardware">Hardware</option>
+      <option value="software">Software</option>
+    </select>
+  </div>
+
+  <!-- Categories -->
+  <div class="categories">
+    <h2>Categories</h2>
+    <ul>
+      <li>Hardware</li>
+      <li>Software</li>
+    </ul>
+  </div>
+
+  <!-- Search Result -->
+  <div class="result" id="resultBox">
+    <h2 id="resultTitle"></h2>
+    <p id="resultInfo"></p>
+  </div>
+
+  <script>
+    // Ripple effect coordinates
+    document.body.addEventListener("click", e => {
+      document.body.style.setProperty("--x", e.clientX + "px");
+      document.body.style.setProperty("--y", e.clientY + "px");
+    });
+
+    const data = {
+      hardware: {
+        ram: "RAM (Random Access Memory) is a fast temporary memory that stores active processes and tasks. It helps your PC run multiple apps smoothly.",
+        cpu: "CPU (Central Processing Unit) is the brain of your computer, responsible for executing instructions and processing data.",
+        gpu: "GPU (Graphics Processing Unit) handles rendering images, videos, and games with high performance.",
+        ssd: "SSD (Solid State Drive) is a modern storage device with faster speeds than HDDs.",
+        hdd: "HDD (Hard Disk Drive) is traditional storage, usually with higher capacity but slower speed.",
+        motherboard: "The motherboard is the main circuit board that connects all components.",
+        psu: "PSU (Power Supply Unit) provides electricity to all computer components.",
+        monitor: "Monitors display visual output, from Full HD to 4K resolutions.",
+        keyboard: "Keyboards are input devices, mechanical or membrane, for typing.",
+        mouse: "The mouse allows point-and-click navigation with precision.",
+        cooling: "Cooling systems like fans or liquid cooling prevent overheating.",
+        soundcard: "Sound Cards process and output audio signals for better quality.",
+        networkcard: "Network Cards provide wired or wireless internet connectivity.",
+        case: "The computer case houses and protects all components.",
+        opticaldrive: "Optical Drives read/write CDs, DVDs, or Blu-rays.",
+        bioschip: "BIOS chip stores firmware to boot your computer."
+      },
+      software: {
+        windows: "Windows is Microsoft’s OS, widely used for productivity and gaming.",
+        linux: "Linux is an open-source OS known for customization and security.",
+        macos: "macOS is Apple’s premium operating system with sleek UI.",
+        photoshop: "Adobe Photoshop is used for professional image editing.",
+        premiere: "Adobe Premiere Pro is industry-standard video editing software.",
+        autocad: "AutoCAD is used by engineers and architects for 2D/3D design.",
+        msword: "Microsoft Word is a word processor for documents.",
+        excel: "Microsoft Excel is a spreadsheet tool for data and calculations.",
+        powerpoint: "Microsoft PowerPoint is used for creating presentations.",
+        chrome: "Google Chrome is a fast, widely-used web browser."
+      }
+    };
+
+    const searchInput = document.getElementById("searchInput");
+    const categorySelect = document.getElementById("categorySelect");
+    const resultBox = document.getElementById("resultBox");
+    const resultTitle = document.getElementById("resultTitle");
+    const resultInfo = document.getElementById("resultInfo");
+
+    function searchItem() {
+      const query = searchInput.value.trim().toLowerCase();
+      const category = categorySelect.value;
+      let found = null;
+
+      if (category === "all" || category === "hardware") {
+        if (data.hardware[query]) {
+          found = { title: query.toUpperCase(), info: data.hardware[query] };
+        }
+      }
+      if (!found && (category === "all" || category === "software")) {
+        if (data.software[query]) {
+          found = { title: query.toUpperCase(), info: data.software[query] };
+        }
+      }
+
+      if (found) {
+        resultTitle.textContent = found.title;
+        resultInfo.textContent = found.info;
+        resultBox.style.display = "block";
+        window.scrollTo({ top: resultBox.offsetTop - 100, behavior: "smooth" });
+      } else {
+        resultTitle.textContent = "Not Found";
+        resultInfo.textContent = "No information available for your search.";
+        resultBox.style.display = "block";
+      }
+    }
+
+    searchInput.addEventListener("keydown", e => {
+      if (e.key === "Enter") searchItem();
+    });
+  </script>
+
+</body>
+</html>
